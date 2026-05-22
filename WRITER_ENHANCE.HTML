@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WRITER_ENHANCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #F2EFE9;
+            --text: #1A1A1A;
+            --text-muted: #8C8880;
+            --border: #D1CDC4;
+            --accent: #D84D34;
+            --accent-hover: #B83D26;
+            --surface: #E8E4DB;
+            --cover-1: #2B2B2B; --cover-1-text: #F2EFE9;
+            --cover-2: #4A5D4E; --cover-2-text: #F2EFE9;
+            --cover-3: #9C4B3A; --cover-3-text: #F2EFE9;
+            --cover-4: #D4A373; --cover-4-text: #1A1A1A;
+            --transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        [data-theme="dark"] {
+            --bg: #121212;
+            --text: #EAE6DF;
+            --text-muted: #7A7A7A;
+            --border: #333333;
+            --accent: #E86A53;
+            --accent-hover: #F0806C;
+            --surface: #1E1E1E;
+            --cover-1: #EAE6DF; --cover-1-text: #121212;
+            --cover-2: #2C3E30; --cover-2-text: #EAE6DF;
+            --cover-3: #5C2A20; --cover-3-text: #EAE6DF;
+            --cover-4: #8B6B4A; --cover-4-text: #121212;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            font-size: 15px;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .wrapper {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 0;
+            position: fixed;
+            top: 0; left: 0;
+            width: 80px;
+            height: 100vh;
+            z-index: 100;
+        }
+        .logo-text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: var(--text);
+            margin-bottom: auto;
+        }
+        .sidebar-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 15px;
+            transition: var(--transition);
+        }
+        .sidebar-btn:hover { color: var(--accent); transform: scale(1.1); }
+
+        .main-content {
+            grid-column: 2;
+            padding: 60px 5vw 100px 5vw;
+            max-width: 1400px;
+        }
+
+        .display-title {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 100;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin: 0 0 40px 0;
+            line-height: 1.1;
+        }
+        .display-title strong { font-weight: 900; color: var(--accent); }
+
+        .creator-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 60px;
+            max-width: 800px;
+        }
+        .creator-input {
+            font-family: 'Lexend', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 300;
+            padding: 10px 0;
+            border: none;
+            border-bottom: 2px solid var(--text-muted);
+            background: transparent;
+            color: var(--text);
+            width: 100%;
+            transition: var(--transition);
+            outline: none;
+        }
+        .creator-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+        .creator-input:focus { border-bottom-color: var(--accent); }
+
+        button.primary-btn {
+            font-family: 'Lexend', sans-serif;
+            cursor: pointer;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 2px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bg);
+            background: var(--text);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        button.primary-btn:hover { background: var(--accent); }
+
+        button.action-link {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Lexend', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            padding: 5px 0;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition);
+        }
+        button.action-link:hover { color: var(--text); border-bottom-color: var(--text); }
+        button.action-link.danger:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .story-track {
+            display: flex;
+            gap: 40px;
+            overflow-x: auto;
+            padding-bottom: 40px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .story-track::-webkit-scrollbar { display: none; }
+
+        .story-book {
+            flex: 0 0 280px;
+            height: 420px;
+            border-radius: 2px 16px 16px 2px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            scroll-snap-align: start;
+            box-shadow: -10px 0 20px rgba(0,0,0,0.05), inset 4px 0 10px rgba(255,255,255,0.1);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 30px;
+        }
+        .story-book:hover {
+            transform: translateX(10px) scale(1.02);
+            box-shadow: -15px 0 30px rgba(0,0,0,0.1);
+        }
+        .story-book::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 15px;
+            background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(0,0,0,0.1) 50%, rgba(255,255,255,0));
+            z-index: 2;
+        }
+        .book-typography {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 0.9;
+            text-transform: uppercase;
+            word-break: break-word;
+            z-index: 1;
+        }
+        .book-actions {
+            position: absolute;
+            bottom: 20px; right: 20px;
+            z-index: 3;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .story-book:hover .book-actions { opacity: 1; }
+
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            border-top: 2px solid var(--text);
+            margin-top: 40px;
+            max-width: 900px;
+        }
+        .toc-row {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            align-items: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .toc-row:hover {
+            padding-left: 20px;
+            background: var(--surface);
+            border-bottom-color: var(--text);
+        }
+        .toc-index { font-size: 2rem; font-weight: 100; color: var(--text-muted); }
+        .toc-title { font-size: 1.5rem; font-weight: 500; margin: 0; }
+        .toc-meta { color: var(--text-muted); font-size: 0.85rem; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px;}
+        .toc-actions { opacity: 0; transition: var(--transition); }
+        .toc-row:hover .toc-actions { opacity: 1; }
+
+        .editor-wrapper {
+            max-width: 750px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .editor-header-meta {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .editor-header-meta h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* ============================
+           EDITORIAL TOOLBAR — 2 ROWS
+           ============================ */
+        .editorial-toolbar {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            margin-bottom: 60px;
+            box-shadow: 0 10px 30px var(--bg);
+        }
+
+        /* Row 1: Nav + Format Tools */
+        .toolbar-row-main {
+            padding: 15px 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Row 2: Scene Navigation (hidden when no scenes) */
+        .toolbar-row-scenes {
+            padding: 0 20px 12px 20px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .toolbar-row-scenes.hidden { display: none; }
+
+        .scene-nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+
+        /* Individual scene pill button */
+        .scene-pill {
+            font-family: 'Lexend', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .scene-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 8%, transparent);
+        }
+        .scene-pill.active {
+            border-color: var(--accent);
+            color: var(--bg);
+            background: var(--accent);
+        }
+
+        .tool-btn {
+            background: transparent;
+            color: var(--text);
+            border: none;
+            font-family: 'Lexend', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: var(--transition);
+            opacity: 0.6;
+        }
+        .tool-btn:hover { opacity: 1; color: var(--accent); }
+        .tool-divider { width: 1px; height: 15px; background: var(--border); }
+
+        .editor-content {
+            width: 100%;
+            outline: none;
+            font-size: 1.15rem;
+            line-height: 2.2;
+            color: var(--text);
+            padding-bottom: 150px;
+            font-weight: 300;
+        }
+
+        .editor-content p { margin-bottom: 2em; }
+        .editor-content h1, .editor-content h2, .editor-content h3 {
+            margin-top: 2.5em;
+            margin-bottom: 1em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text);
+            line-height: 1.2;
+        }
+        .editor-content h1 { font-size: 2.5rem; text-transform: uppercase; }
+        .editor-content h2 { font-size: 1.8rem; }
+        .editor-content h3 { font-size: 1.3rem; font-weight: 500;}
+
+        [contenteditable]:empty:before {
+            content: attr(placeholder);
+            color: var(--text-muted);
+            pointer-events: none;
+            display: block;
+            font-weight: 100;
+            font-size: 2rem;
+            line-height: 1.2;
+        }
+
+        /* Scene highlight flash animation */
+        @keyframes sceneFlash {
+            0% { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+            100% { background: transparent; }
+        }
+        .scene-highlight-flash {
+            animation: sceneFlash 1.2s ease forwards;
+            border-radius: 4px;
+        }
+
+        .info-bar {
+            position: fixed;
+            bottom: 0; left: 80px; right: 0;
+            padding: 20px 5vw;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: linear-gradient(to top, var(--bg) 50%, transparent);
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #modal.show { opacity: 1; }
+        .modal-content {
+            text-align: center;
+            max-width: 800px;
+            padding: 40px;
+            transform: translateY(30px);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #modal.show .modal-content { transform: translateY(0); }
+        .modal-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 100;
+            margin: 0 0 20px 0;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+        .modal-desc {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            margin-bottom: 50px;
+        }
+
+        #reading-progress {
+            position: fixed;
+            top: 0; left: 80px;
+            height: 2px;
+            background: var(--accent);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.1s ease-out;
+        }
+
+        .app-view {
+            display: none;
+            animation: fadeIn 0.6s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="reading-progress"></div>
+
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="logo-text" onclick="switchView('view-stories')">
+                MY STORY<span style="font-weight:100;">/EXCLUSIVE</span>
+            </div>
+            <button class="sidebar-btn" onclick="toggleTheme()" title="Toggle Theme" style="margin-bottom: 20px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </button>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- VIEW 1: Stories Library -->
+            <div id="view-stories" class="app-view" style="display:none;">
+                <h2 class="display-title">Your<br><strong>Library</strong></h2>
+                <div class="creator-bar">
+                    <input type="text" id="new-story-title" class="creator-input" placeholder="Title of your next masterpiece...">
+                    <button class="primary-btn" onclick="addStory()">Publish</button>
+                </div>
+                <div id="stories-list" class="story-track" onwheel="horizontalScroll(event, this)"></div>
+            </div>
+
+            <!-- VIEW 2: Chapters -->
+            <div id="view-chapters" class="app-view" style="display:none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px;">
+                    <button onclick="switchView('view-stories')" class="action-link" style="margin: 0; font-size: 14px;">← Return to Library</button>
+                    <button onclick="exportFullStory()" class="action-link" style="margin: 0; color: var(--accent); border-bottom-color: var(--accent); font-size: 14px;">⬇ Export Manuscript</button>
+                </div>
+                <h2 id="story-title-display" class="display-title" style="font-size: clamp(2.5rem, 5vw, 4rem);"></h2>
+                <div class="creator-bar" style="margin-top: 60px;">
+                    <input type="text" id="new-chapter-title" class="creator-input" placeholder="Name of the new chapter...">
+                    <button class="primary-btn" onclick="addChapter()">Include</button>
+                </div>
+                <div id="chapters-list" class="toc-list"></div>
+            </div>
+
+            <!-- VIEW 3: Editor -->
+            <div id="view-editor" class="app-view" style="display:none;">
+                <div class="editor-wrapper">
+
+                    <!-- Sticky Toolbar: 2 rows -->
+                    <div class="editorial-toolbar" id="editor-toolbar">
+
+                        <!-- Row 1: Back + Format Tools + Spacer -->
+                        <div class="toolbar-row-main">
+                            <button onclick="switchView('view-chapters')" class="action-link" style="margin: 0; font-size: 11px;">← Close Manuscript</button>
+
+                            <div style="display: flex; gap: 20px; align-items: center;">
+                                <button class="tool-btn" onclick="formatText('bold')" style="font-weight:700;">Bold</button>
+                                <button class="tool-btn" onclick="formatText('italic')" style="font-style:italic;">Italic</button>
+                                <button class="tool-btn" onclick="formatText('underline')" style="text-decoration:underline;">Underline</button>
+                                <div class="tool-divider"></div>
+                                <button class="tool-btn" onclick="formatText('formatBlock', 'H1')" style="font-weight:700;">H1</button>
+                                <button class="tool-btn" onclick="formatText('formatBlock', 'H2')" style="font-weight:500;">H2</button>
+                                <button class="tool-btn" onclick="formatText('formatBlock', 'H3')">H3</button>
+                                <div class="tool-divider"></div>
+                                <button class="tool-btn" onclick="formatText('formatBlock', 'P')">Body</button>
+                            </div>
+
+                            <div style="width: 140px;"></div>
+                        </div>
+
+                        <!-- Row 2: Scene Navigation (auto-populated) -->
+                        <div class="toolbar-row-scenes hidden" id="scene-nav-bar">
+                            <span class="scene-nav-label">↳ Scenes</span>
+                            <!-- Scene pills injected here by JS -->
+                        </div>
+
+                    </div>
+
+                    <div class="editor-header-meta">
+                        <h2 id="chapter-title-display"></h2>
+                    </div>
+
+                    <div id="editor" class="editor-content" contenteditable="true" placeholder="..."></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="info-bar">
+        <span id="word-count">0 Words</span>
+        <span id="save-status">Synced</span>
+    </div>
+
+    <div id="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Erase Permanently?</h3>
+            <p id="modal-text" class="modal-desc">This action will destroy the manuscript completely. It cannot be undone.</p>
+            <div style="display: flex; gap: 30px; justify-content: center;">
+                <button onclick="closeModal()" class="action-link" style="font-size: 14px;">Cancel</button>
+                <button onclick="confirmAction()" class="primary-btn" style="background: var(--accent); color: white;">Confirm Erasure</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // LOCAL STORAGE DATABASE LAYER
+        // ==========================================
+        const generateId = () => Date.now();
+
+        function getDBStories() { return JSON.parse(localStorage.getItem('wattpad_stories') || '[]'); }
+        function saveDBStories(stories) { localStorage.setItem('wattpad_stories', JSON.stringify(stories)); }
+        function getDBChapters() { return JSON.parse(localStorage.getItem('wattpad_chapters') || '[]'); }
+        function saveDBChapters(chapters) { localStorage.setItem('wattpad_chapters', JSON.stringify(chapters)); }
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let currentStoryId = null;
+        let currentChapterId = null;
+        let saveTimer = null;
+        let currentActiveView = 'view-stories';
+        let activeScenePill = null;
+
+        function saveAppState() {
+            localStorage.setItem('wattpad_app_state', JSON.stringify({
+                view: currentActiveView,
+                storyId: currentStoryId,
+                chapterId: currentChapterId
+            }));
+        }
+
+        function restoreAppState() {
+            const state = JSON.parse(localStorage.getItem('wattpad_app_state') || 'null');
+            if (state) {
+                currentStoryId = state.storyId;
+                currentChapterId = state.chapterId;
+
+                if (state.view === 'view-chapters' && currentStoryId) {
+                    const stories = getDBStories();
+                    const story = stories.find(s => s.id === currentStoryId);
+                    if (story) {
+                        document.getElementById('story-title-display').innerHTML = story.title;
+                        switchView('view-chapters');
+                        return;
+                    }
+                } else if (state.view === 'view-editor' && currentChapterId) {
+                    const chapters = getDBChapters();
+                    const chapter = chapters.find(c => c.id === currentChapterId);
+                    if (chapter) {
+                        document.getElementById('chapter-title-display').innerText = "Chapter / " + chapter.title;
+                        const editor = document.getElementById('editor');
+                        editor.innerHTML = chapter.content || '';
+                        switchView('view-editor');
+                        updateWordCount();
+                        refreshSceneNav();
+                        return;
+                    }
+                }
+            }
+            switchView('view-stories');
+        }
+
+        function switchView(viewId) {
+            if (currentActiveView === viewId && document.getElementById(viewId).style.display === 'block') return;
+            document.querySelectorAll('.app-view').forEach(v => v.style.display = 'none');
+            const nextEl = document.getElementById(viewId);
+            if (nextEl) nextEl.style.display = 'block';
+            currentActiveView = viewId;
+
+            if (viewId === 'view-chapters') renderChapters();
+            if (viewId === 'view-stories') renderStories();
+
+            saveAppState();
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        function horizontalScroll(event, el) {
+            const canScrollHorizontally = el.scrollWidth > el.clientWidth;
+            if (!canScrollHorizontally) return;
+            const atLeftEdge = el.scrollLeft <= 0;
+            const atRightEdge = Math.abs(el.scrollWidth - el.clientWidth - el.scrollLeft) <= 2;
+            const isScrollingRight = event.deltaY > 0;
+            const isScrollingLeft = event.deltaY < 0;
+            if ((isScrollingRight && !atRightEdge) || (isScrollingLeft && !atLeftEdge)) {
+                event.preventDefault();
+                el.scrollLeft += event.deltaY * 2;
+            }
+        }
+
+        function getCoverPalette(id) {
+            const index = (id % 4) + 1;
+            return { bg: `var(--cover-${index})`, color: `var(--cover-${index}-text)` };
+        }
+
+        function timeAgo(timestamp) {
+            const date = new Date(timestamp);
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + "y ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + "mo ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + "d ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + "h ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + "m ago";
+            return "Just now";
+        }
+
+        function flashStatus(msg) {
+            const el = document.getElementById('save-status');
+            el.innerText = msg;
+            el.style.color = 'var(--accent)';
+            setTimeout(() => {
+                el.innerText = 'Synced Local';
+                el.style.color = 'var(--text-muted)';
+            }, 3000);
+        }
+
+        // ==========================================
+        // STORIES
+        // ==========================================
+        function renderStories() {
+            const stories = getDBStories().sort((a, b) => b.created_at - a.created_at);
+            const list = document.getElementById('stories-list');
+            list.innerHTML = '';
+            if (stories.length === 0) {
+                list.innerHTML = `<div style="padding: 40px 0; color:var(--text-muted); font-weight: 300; font-size:1.5rem; letter-spacing: -0.5px;">The shelves are empty.</div>`;
+            }
+            stories.forEach(s => {
+                const palette = getCoverPalette(s.id);
+                list.innerHTML += `
+                    <div class="story-book" style="background: ${palette.bg}; color: ${palette.color};" onclick="openStory(${s.id}, '${s.title.replace(/'/g, "\\'")}')">
+                        <div class="book-typography">${s.title}</div>
+                        <div class="book-actions">
+                            <button class="action-link danger" style="color: ${palette.color}; opacity: 0.7;" onclick="event.stopPropagation(); deleteStory(${s.id})">Drop</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function addStory() {
+            const titleInput = document.getElementById('new-story-title');
+            const title = titleInput.value.trim();
+            if (!title) return;
+            const stories = getDBStories();
+            stories.push({ id: generateId(), title: title, created_at: Date.now() });
+            saveDBStories(stories);
+            titleInput.value = '';
+            flashStatus("Story Published");
+            renderStories();
+        }
+
+        function deleteStory(id) {
+            askConfirm("This will destroy the entire manuscript and all of its chapters. It cannot be recovered.", () => {
+                let stories = getDBStories();
+                stories = stories.filter(s => s.id !== id);
+                saveDBStories(stories);
+                let chapters = getDBChapters();
+                chapters = chapters.filter(c => c.story_id !== id);
+                saveDBChapters(chapters);
+                flashStatus("Story Erased");
+                renderStories();
+            });
+        }
+
+        // ==========================================
+        // CHAPTERS
+        // ==========================================
+        function openStory(id, title) {
+            currentStoryId = id;
+            document.getElementById('story-title-display').innerHTML = title;
+            saveAppState();
+            switchView('view-chapters');
+        }
+
+        function renderChapters() {
+            const allChapters = getDBChapters();
+            const chapters = allChapters.filter(c => c.story_id === currentStoryId).sort((a, b) => a.created_at - b.created_at);
+            const list = document.getElementById('chapters-list');
+            list.innerHTML = '';
+            if (chapters.length === 0) {
+                list.innerHTML = `<div style="padding: 40px 0; color:var(--text-muted); font-weight:300; font-size: 1.5rem;">No chapters written.</div>`;
+            }
+            chapters.forEach((c, index) => {
+                const relativeTime = timeAgo(c.updated_at);
+                const chapterNum = String(index + 1).padStart(2, '0');
+                list.innerHTML += `
+                    <div class="toc-row" onclick="openChapter(${c.id}, '${c.title.replace(/'/g, "\\'")}')">
+                        <div class="toc-index">${chapterNum}</div>
+                        <div>
+                            <h3 class="toc-title">${c.title}</h3>
+                            <div class="toc-meta">${c.word_count} w &nbsp;&nbsp;&mdash;&nbsp;&nbsp; edited ${relativeTime}</div>
+                        </div>
+                        <div class="toc-actions">
+                            <button class="action-link danger" onclick="event.stopPropagation(); deleteChapter(${c.id})">Erase</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function addChapter() {
+            const titleInput = document.getElementById('new-chapter-title');
+            const title = titleInput.value.trim();
+            if (!title) return;
+            const chapters = getDBChapters();
+            chapters.push({
+                id: generateId(),
+                story_id: currentStoryId,
+                title: title,
+                content: '',
+                word_count: 0,
+                created_at: Date.now(),
+                updated_at: Date.now()
+            });
+            saveDBChapters(chapters);
+            titleInput.value = '';
+            flashStatus("Chapter Appended");
+            renderChapters();
+        }
+
+        function deleteChapter(id) {
+            askConfirm("This chapter will be removed from the manuscript.", () => {
+                let chapters = getDBChapters();
+                chapters = chapters.filter(c => c.id !== id);
+                saveDBChapters(chapters);
+                flashStatus("Chapter Erased");
+                renderChapters();
+            });
+        }
+
+        // ==========================================
+        // EDITOR
+        // ==========================================
+        function openChapter(id, title) {
+            currentChapterId = id;
+            document.getElementById('chapter-title-display').innerText = "Chapter / " + title;
+            const chapters = getDBChapters();
+            const chapter = chapters.find(c => c.id === id);
+            const editor = document.getElementById('editor');
+            editor.innerHTML = chapter ? chapter.content : '';
+            saveAppState();
+            switchView('view-editor');
+            updateWordCount();
+            refreshSceneNav();
+            setTimeout(() => editor.focus(), 100);
+        }
+
+        function formatText(command, value = null) {
+            document.execCommand(command, false, value);
+            document.getElementById('editor').focus();
+        }
+
+        document.getElementById('editor').addEventListener('input', () => {
+            updateWordCount();
+            document.getElementById('save-status').innerText = 'Writing...';
+            document.getElementById('save-status').style.color = 'var(--text)';
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                saveChapterContent();
+                refreshSceneNav();
+            }, 1000);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (currentActiveView === 'view-editor') saveChapterContent();
+        });
+
+        function updateWordCount() {
+            const text = document.getElementById('editor').innerText.trim();
+            const count = text === '' ? 0 : text.split(/\s+/).filter(word => word.length > 0).length;
+            document.getElementById('word-count').innerText = count === 1 ? '1 Word' : `${count} Words`;
+            return count;
+        }
+
+        function saveChapterContent() {
+            if (!currentChapterId) return;
+            const content = document.getElementById('editor').innerHTML;
+            const wordCount = updateWordCount();
+            let chapters = getDBChapters();
+            const index = chapters.findIndex(c => c.id === currentChapterId);
+            if (index !== -1) {
+                chapters[index].content = content;
+                chapters[index].word_count = wordCount;
+                chapters[index].updated_at = Date.now();
+                saveDBChapters(chapters);
+            }
+            const status = document.getElementById('save-status');
+            status.innerText = 'Synced Local';
+            status.style.color = 'var(--text-muted)';
+        }
+
+        // ==========================================
+        // SCENE AUTO-DETECTION & NAVIGATION
+        // ==========================================
+
+        /**
+         * Scans editor DOM for scene markers.
+         * Detects patterns like: "Scene 1", "SCENE 2", "scene three", "Scene One" etc.
+         * Marks each matching element with a data-scene-id attribute.
+         * Returns array of { label, element } objects.
+         */
+        function detectScenes() {
+            const editor = document.getElementById('editor');
+            // Remove any previously stamped scene IDs to avoid stale refs
+            editor.querySelectorAll('[data-scene-id]').forEach(el => el.removeAttribute('data-scene-id'));
+
+            const allNodes = editor.querySelectorAll('p, h1, h2, h3, h4, h5, h6, div, li');
+
+            // Pattern: "Scene" followed by digit(s) or written number words
+            const wordNums = ['one','two','three','four','five','six','seven','eight','nine','ten',
+                              'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen',
+                              'eighteen','nineteen','twenty'];
+            const wordNumPattern = wordNums.join('|');
+            const sceneRegex = new RegExp(`^\\s*scene\\s+(\\d+|${wordNumPattern})\\b`, 'i');
+
+            const scenes = [];
+            let sceneCounter = 0;
+            const seenSceneKeys = new Set(); // track unique scene identifiers to prevent duplicates
+
+            allNodes.forEach(node => {
+                const text = (node.innerText || node.textContent || '').trim();
+                const match = text.match(sceneRegex);
+                if (match) {
+                    // Normalize the matched scene key (e.g. "scene 1", "scene one") for dedup
+                    const sceneKey = match[0].toLowerCase().replace(/\s+/g, ' ').trim();
+                    if (seenSceneKeys.has(sceneKey)) return; // skip duplicate
+                    seenSceneKeys.add(sceneKey);
+
+                    sceneCounter++;
+                    const sceneId = `scene-anchor-${sceneCounter}`;
+                    node.setAttribute('data-scene-id', sceneId);
+                    node.id = sceneId;
+                    scenes.push({ label: match[0].trim(), id: sceneId, element: node });
+                }
+            });
+
+            return scenes;
+        }
+
+        /**
+         * Rebuilds the scene navigation pill bar in the toolbar.
+         */
+        function refreshSceneNav() {
+            const scenes = detectScenes();
+            const bar = document.getElementById('scene-nav-bar');
+
+            // Clear existing pills (keep the label)
+            const existingPills = bar.querySelectorAll('.scene-pill');
+            existingPills.forEach(p => p.remove());
+
+            if (scenes.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+
+            scenes.forEach((scene, i) => {
+                const pill = document.createElement('button');
+                pill.className = 'scene-pill';
+                pill.textContent = scene.label;
+                pill.title = `Jump to ${scene.label}`;
+                pill.addEventListener('click', () => jumpToScene(scene, pill));
+                bar.appendChild(pill);
+            });
+        }
+
+        /**
+         * Scrolls the page to the scene element and briefly highlights it.
+         */
+        function jumpToScene(scene, pillEl) {
+            // Update active pill styling
+            document.querySelectorAll('.scene-pill').forEach(p => p.classList.remove('active'));
+            pillEl.classList.add('active');
+            activeScenePill = pillEl;
+
+            const el = document.getElementById(scene.id);
+            if (!el) return;
+
+            // Scroll with offset for sticky toolbar height
+            const toolbarHeight = document.getElementById('editor-toolbar').offsetHeight;
+            const rect = el.getBoundingClientRect();
+            const scrollTop = window.pageYOffset + rect.top - toolbarHeight - 20;
+
+            window.scrollTo({ top: scrollTop, behavior: 'smooth' });
+
+            // Flash highlight
+            el.classList.remove('scene-highlight-flash');
+            void el.offsetWidth; // force reflow
+            el.classList.add('scene-highlight-flash');
+
+            // Remove active state after a moment
+            setTimeout(() => {
+                pillEl.classList.remove('active');
+                el.classList.remove('scene-highlight-flash');
+            }, 1500);
+        }
+
+        // Update scene nav when user pastes or changes content significantly
+        document.getElementById('editor').addEventListener('paste', () => {
+            setTimeout(refreshSceneNav, 200);
+        });
+
+        // ==========================================
+        // EXPORT
+        // ==========================================
+        function stripHtml(html) {
+            if (!html) return "";
+            let text = html.replace(/<br\s*[\/]?>/gi, '\n');
+            text = text.replace(/<\/p>/gi, '\n\n');
+            text = text.replace(/<\/div>/gi, '\n');
+            text = text.replace(/<\/h[1-6]>/gi, '\n\n');
+            text = text.replace(/<[^>]*>?/gm, '');
+            const txt = document.createElement("textarea");
+            txt.innerHTML = text;
+            return txt.value.trim().replace(/\n\s*\n\s*\n/g, '\n\n');
+        }
+
+        function exportFullStory() {
+            if (!currentStoryId) return;
+            const stories = getDBStories();
+            const story = stories.find(s => s.id === currentStoryId);
+            if (!story) return;
+            const allChapters = getDBChapters();
+            const chapters = allChapters.filter(c => c.story_id === currentStoryId).sort((a, b) => a.created_at - b.created_at);
+
+            let text = `========================================================================\r\n`;
+            text += `${story.title.toUpperCase()}\r\n`;
+            text += `========================================================================\r\n\r\n`;
+            if (chapters.length === 0) {
+                text += `(No chapters written yet.)\r\n`;
+            } else {
+                chapters.forEach((chap, index) => {
+                    text += `\r\n------------------------------------------------------------------------\r\n`;
+                    text += `CHAPTER ${index + 1}: ${chap.title}\r\n`;
+                    text += `------------------------------------------------------------------------\r\n\r\n`;
+                    text += stripHtml(chap.content) + `\r\n\r\n`;
+                });
+            }
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${story.title.replace(/\s+/g, '_')}_Manuscript.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        window.addEventListener('scroll', () => {
+            if (currentActiveView !== 'view-editor') {
+                document.getElementById('reading-progress').style.width = "0%";
+                return;
+            }
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById('reading-progress').style.width = scrolled + "%";
+        });
+
+        // ==========================================
+        // THEME & MODALS
+        // ==========================================
+        let savedTheme = localStorage.getItem('wattpad_theme');
+        let isDark = savedTheme ? (savedTheme === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+
+        function toggleTheme() {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('wattpad_theme', isDark ? 'dark' : 'light');
+        }
+
+        let pendingAction = null;
+        function askConfirm(text, actionFn) {
+            document.getElementById('modal-text').innerText = text;
+            pendingAction = actionFn;
+            const modal = document.getElementById('modal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('show'), 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                pendingAction = null;
+            }, 500);
+        }
+
+        function confirmAction() {
+            if (pendingAction) pendingAction();
+            closeModal();
+        }
+
+        // Boot
+        function initApp() {
+            renderStories();
+            restoreAppState();
+        }
+        initApp();
+    </script>
+</body>
+</html>
